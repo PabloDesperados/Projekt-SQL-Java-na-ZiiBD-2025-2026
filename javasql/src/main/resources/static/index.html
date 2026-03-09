@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Library UI</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 20px; }
+    .box { border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; border-radius: 6px; }
+    label { display:block; margin-top:6px }
+    input[type=text], input[type=number], input[type=date] { width: 100%; padding:6px; }
+    button { margin-top:8px; padding:8px 12px }
+    pre { background:#f6f6f6; padding:12px; border-radius:6px; max-height:300px; overflow:auto }
+    h2 { margin-top:0 }
+    .row { display:flex; gap:12px }
+    .col { flex:1 }
+  </style>
+</head>
+<body>
+  <h1>Library — web UI</h1>
+
+  <div class="box">
+    <h2>Readers</h2>
+    <div class="row">
+      <div class="col">
+        <label>ID</label>
+        <input id="readerId" type="number" />
+        <label>First name (imie)</label>
+        <input id="readerImie" type="text" />
+        <label>Last name (nazwisko)</label>
+        <input id="readerNazwisko" type="text" />
+        <label>Email</label>
+        <input id="readerEmail" type="text" />
+        <button onclick="addReader()">Add reader</button>
+        <button onclick="findReader()">Find reader by id</button>
+        <button onclick="deleteReader()">Delete reader by id</button>
+      </div>
+      <div class="col">
+        <button onclick="listReaders()">List all readers</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Authors</h2>
+    <label>ID</label>
+    <input id="authorId" type="number" />
+    <label>First name (imie)</label>
+    <input id="authorImie" type="text" />
+    <label>Last name (nazwisko)</label>
+    <input id="authorNazwisko" type="text" />
+    <button onclick="addAuthor()">Add author</button>
+    <button onclick="listAuthors()">List authors</button>
+  </div>
+
+  <div class="box">
+    <h2>Books</h2>
+    <label>ID</label>
+    <input id="bookId" type="number" />
+    <label>Title (tytul)</label>
+    <input id="bookTytul" type="text" />
+    <label>Year (rokWydania)</label>
+    <input id="bookRok" type="number" />
+    <label>Author ID (idAutora)</label>
+    <input id="bookAuthorId" type="number" />
+    <button onclick="addBook()">Add book</button>
+    <button onclick="listBooks()">List books</button>
+  </div>
+
+  <div class="box">
+    <h2>Loans</h2>
+    <label>ID</label>
+    <input id="loanId" type="number" />
+    <label>Reader ID (idCzytelnika)</label>
+    <input id="loanReaderId" type="number" />
+    <label>Book ID (idKsiazki)</label>
+    <input id="loanBookId" type="number" />
+    <label>Loan date (optional)</label>
+    <input id="loanDate" type="date" />
+    <button onclick="loanBook()">Loan book</button>
+    <button onclick="listLoans()">List loans</button>
+  </div>
+
+  <div class="box">
+    <h2>Raw / Output</h2>
+    <button onclick="health()">Health</button>
+    <pre id="output">Ready</pre>
+  </div>
+
+  <script>
+    const out = id=>document.getElementById(id);
+    async function api(method, path, body) {
+      try {
+        const opts = { method, headers: {} };
+        if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+        const res = await fetch(path, opts);
+        const text = await res.text();
+        try { return { status: res.status, body: JSON.parse(text) } } catch(e) { return { status: res.status, body: text } }
+      } catch(e) { return { error: e.message } }
+    }
+
+    function print(o){ out('output').textContent = JSON.stringify(o, null, 2); }
+
+    async function listReaders(){ print(await api('GET','/api/readers')) }
+    async function listAuthors(){ print(await api('GET','/api/authors')) }
+    async function listBooks(){ print(await api('GET','/api/books')) }
+    async function listLoans(){ print(await api('GET','/api/loans')) }
+
+    async function addReader(){
+      const body = { id: Number(document.getElementById('readerId').value||0), imie: document.getElementById('readerImie').value, nazwisko: document.getElementById('readerNazwisko').value, email: document.getElementById('readerEmail').value };
+      print(await api('POST','/api/readers', body));
+    }
+    async function findReader(){ const id = Number(document.getElementById('readerId').value); print(await api('GET',`/api/readers/${id}`)) }
+    async function deleteReader(){ const id = Number(document.getElementById('readerId').value); print(await api('DELETE',`/api/readers/${id}`)) }
+
+    async function addAuthor(){ const body = { id: Number(document.getElementById('authorId').value||0), imie: document.getElementById('authorImie').value, nazwisko: document.getElementById('authorNazwisko').value }; print(await api('POST','/api/authors', body)) }
+    async function addBook(){ const body = { id: Number(document.getElementById('bookId').value||0), tytul: document.getElementById('bookTytul').value, rokWydania: document.getElementById('bookRok').value ? Number(document.getElementById('bookRok').value) : null, idAutora: Number(document.getElementById('bookAuthorId').value||0) }; print(await api('POST','/api/books', body)) }
+
+    async function loanBook(){ const body = { id: Number(document.getElementById('loanId').value||0), idCzytelnika: Number(document.getElementById('loanReaderId').value||0), idKsiazki: Number(document.getElementById('loanBookId').value||0) }; const d=document.getElementById('loanDate').value; if(d) body.dataWypozyczenia = d; print(await api('POST','/api/loans', body)) }
+
+    async function health(){ print(await api('GET','/actuator/health')) }
+  </script>
+</body>
+</html>

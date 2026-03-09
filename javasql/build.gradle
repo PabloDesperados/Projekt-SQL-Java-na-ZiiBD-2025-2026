@@ -1,0 +1,59 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.3'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.sqljava'
+version = '0.0.1-SNAPSHOT'
+description = 'project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	runtimeOnly 'com.h2database:h2'
+	// If you want to run against Oracle, place ojdbc.jar in javasql/libs/ and uncomment the runtimeOnly line below
+	// runtimeOnly files('libs/ojdbc.jar')
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// If any jars exist in libs/ (for example ojdbc11.jar), include them at runtime automatically.
+def libsDir = file('libs')
+def libJars = libsDir.exists() ? fileTree(dir: libsDir, include: ['*.jar']) : files()
+if (libJars && !libJars.isEmpty()) {
+	dependencies {
+		runtimeOnly libJars
+	}
+}
+
+// Helper task to run with Oracle profile. It will fail fast with a helpful message if ojdbc.jar is missing.
+tasks.register('runOracle', JavaExec) {
+	group = 'application'
+	description = 'Run the application with the Oracle profile (requires libs/ojdbc.jar)'
+	doFirst {
+		def jars = fileTree(dir: 'libs', include: ['*.jar'])
+		if (jars.isEmpty()) {
+			throw new IllegalStateException("Missing Oracle JDBC jar in libs/ — place ojdbc.jar or ojdbc11.jar there before running runOracle")
+		}
+	}
+	classpath = sourceSets.main.runtimeClasspath + files(fileTree(dir: 'libs', include: ['*.jar']))
+	// new Gradle API: use mainClass property
+	mainClass.set('com.sqljava.javasql.JavasqlApplication')
+	jvmArgs = ["-Dspring.profiles.active=oracle"]
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

@@ -1,0 +1,49 @@
+# Default config (no datasource) - choose a profile to enable a specific datasource.
+# spring:
+#   jdbc:
+#     initialize-schema: always
+#   main:
+#     allow-bean-definition-overriding: true
+
+# logging:
+#   level:
+#     root: INFO
+
+# Profile for H2 (development)
+---
+---
+# spring:
+#   config:
+#     activate:
+#       on-profile: h2
+#   datasource:
+#     url: jdbc:h2:mem:javasqldb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+#     driver-class-name: org.h2.Driver
+#     username: sa
+#     password:
+#   h2:
+#     console:
+#       enabled: true
+
+---
+---
+# Profile for Oracle (example). To use it set `--spring.profiles.active=oracle` and place your Oracle driver jar
+# into `javasql/libs/ojdbc11.jar` (or ojdbc.jar) and add it to the classpath when running (or install to a local Maven repo).
+spring:
+  config:
+    activate:
+      on-profile: oracle
+  datasource:
+    # Use environment variables for credentials/URL in production. Defaults below are set from the values you provided
+    url: ${ORACLE_URL:jdbc:oracle:thin:@155.158.112.45:1521:oltpstud}
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: ${ORACLE_USER:ziibd28}
+    password: ${ORACLE_PASSWORD:haslo2025}
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+# Notes:
+# - For dev use default (H2). For Oracle, provide credentials and driver (ojdbc) and run with:
+#     .\gradlew.bat bootRun --args='--spring.profiles.active=oracle'
+# - Alternatively add ojdbc.jar into `javasql/libs/` and run Java with -cp including that jar.

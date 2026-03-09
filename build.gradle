@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+}
+
+group = 'pl.edu'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc:3.2.0'
+    implementation 'com.zaxxer:HikariCP:5.0.1'
+
+    // Oracle JDBC driver is not bundled here. Add the driver jar to SQL-java/libs/ojdbc.jar
+    // (or uncomment and provide a maven coordinate if you have one available)
+    runtimeOnly files('libs/ojdbc.jar')
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
